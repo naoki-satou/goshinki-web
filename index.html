@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ご新規様 Web版（試作）</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    background: #f2f4f7; color: #222; -webkit-text-size-adjust: 100%;
+  }
+  .app { max-width: 760px; margin: 0 auto; padding: 12px 12px 60px; }
+  header.top {
+    background: #1f4e79; color: #fff; border-radius: 12px; padding: 16px;
+    margin-bottom: 14px;
+  }
+  header.top h1 { font-size: 20px; margin: 0 0 6px; }
+  header.top p { font-size: 13px; margin: 0; line-height: 1.6; opacity: .95; }
+  .sampleNote {
+    background: #fff3cd; color: #664d03; border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; line-height: 1.6; margin-bottom: 14px; border: 1px solid #ffecb5;
+  }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  nav.tabs button {
+    flex: 1 1 40%; padding: 12px 4px; font-size: 15px; border-radius: 8px;
+    border: 2px solid #1f4e79; background: #fff; color: #1f4e79; cursor: pointer; font-family: inherit;
+  }
+  nav.tabs button.active { background: #1f4e79; color: #fff; font-weight: bold; }
+  section.card {
+    background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  section.card h2 {
+    font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #1f4e79; color: #1f4e79;
+  }
+  section.card h3 { font-size: 15px; margin: 14px 0 8px; color: #1f4e79; }
+  label.field { display: block; margin-bottom: 12px; }
+  label.field > span { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  label.field > small { display: block; font-size: 12px; color: #666; margin-top: 3px; }
+  input[type="text"], input[type="tel"], input[type="date"], input[type="password"],
+  select, textarea {
+    width: 100%; padding: 10px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px;
+    background: #fff; font-family: inherit;
+  }
+  textarea { min-height: 70px; line-height: 1.6; resize: vertical; }
+  .row2 { display: flex; gap: 10px; }
+  .row2 > * { flex: 1; }
+  .btn {
+    display: inline-block; padding: 10px 16px; font-size: 15px; border-radius: 8px; border: none;
+    background: #1f4e79; color: #fff; cursor: pointer; font-family: inherit;
+  }
+  .btn.sub { background: #e8edf3; color: #1f4e79; }
+  .btn.danger { background: #b3261e; color: #fff; }
+  .btn.big { width: 100%; padding: 14px; font-size: 17px; font-weight: bold; }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.kv th {
+    text-align: left; width: 34%; padding: 7px 8px; background: #eef2f7; color: #1f4e79;
+    border: 1px solid #d5dce4; font-size: 13px; vertical-align: top;
+  }
+  table.kv td { padding: 7px 8px; border: 1px solid #d5dce4; line-height: 1.5; word-break: break-all; }
+  .item {
+    border: 1px solid #d5dce4; border-radius: 8px; padding: 12px; margin-bottom: 10px;
+    background: #fbfcfe; cursor: pointer;
+  }
+  .item .name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+  .item .meta { font-size: 13px; color: #444; line-height: 1.6; }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: bold; padding: 2px 8px;
+    border-radius: 999px; border: 1px solid #1f4e79; color: #1f4e79; background: #fff;
+    margin-left: 6px; vertical-align: middle;
+  }
+  .badge.warn { border-color: #b26a00; color: #b26a00; }
+  .badge.bad { border-color: #b3261e; color: #b3261e; background: #fdecea; }
+  .photoGrid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .photoCell { flex: 1 1 45%; }
+  .photoCell .cap { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  .photoPrev {
+    width: 100%; min-height: 120px; border: 1px dashed #999; border-radius: 6px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; color: #999; font-size: 12px;
+    background: #fafafa; text-align: center;
+  }
+  .photoPrev img { width: 100%; height: auto; display: block; }
+  .photoCell input[type="file"] { margin-top: 6px; font-size: 13px; width: 100%; }
+  .bigPhoto img { width: 100%; height: auto; border-radius: 8px; border: 1px solid #d5dce4; }
+  .muted { font-size: 13px; color: #666; line-height: 1.7; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #1f4e79; color: #fff; padding: 12px 20px; border-radius: 999px;
+    font-size: 15px; display: none; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    max-width: 92%;
+  }
+  .setBlock { margin-bottom: 18px; }
+  .setBlock h3 { border-left: 6px solid #1f4e79; padding-left: 8px; }
+  @media print {
+    body { background: #fff; }
+    header.top, nav.tabs, .sampleNote, .noPrint, #toast { display: none !important; }
+    .app { max-width: none; padding: 0; }
+    section.card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    .view { display: none !important; }
+    #view-set { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>ご新規様 Web版（試作）</h1>
+    <p>新規入場の書類づくりに使う、本人・事業情報と資格・免許をまとめるアプリのWeb版です。データはこの端末のブラウザの中だけに保存され、サーバーへは送られません。</p>
+  </header>
+
+  <div class="sampleNote" id="sampleNote" style="display:none">
+    いま表示されているのは<strong>サンプルデータ</strong>（架空の人物・会社）です。「登録・編集」から自分の内容に書き換えられます。
+  </div>
+
+  <nav class="tabs">
+    <button id="tab-list" onclick="showView('list')">一覧</button>
+    <button id="tab-edit" onclick="showView('edit')">登録・編集</button>
+    <button id="tab-set" onclick="showView('set')">入場書類セット</button>
+    <button id="tab-backup" onclick="showView('backup')">控え・設定</button>
+  </nav>
+
+  <!-- 一覧 -->
+  <div class="view" id="view-list">
+    <section class="card">
+      <h2>本人・事業情報</h2>
+      <div id="listProfile"></div>
+      <div class="btnrow"><button class="btn sub" onclick="showView('edit')">編集する</button></div>
+    </section>
+    <section class="card">
+      <h2>運転免許証</h2>
+      <div id="listLicense"></div>
+    </section>
+    <section class="card">
+      <h2>資格・免許の一覧</h2>
+      <div id="listQuals"></div>
+      <div class="btnrow"><button class="btn" onclick="startQualEdit(null)">＋ 資格を追加</button></div>
+    </section>
+  </div>
+
+  <!-- 詳細 -->
+  <div class="view" id="view-detail" style="display:none">
+    <section class="card">
+      <h2 id="detailTitle">詳細</h2>
+      <div id="detailBody"></div>
+      <div class="btnrow">
+        <button class="btn" id="detailEditBtn">編集する</button>
+        <button class="btn sub" onclick="showView('list')">一覧へ戻る</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 登録・編集 -->
+  <div class="view" id="view-edit" style="display:none">
+    <section class="card">
+      <h2>本人情報</h2>
+      <label class="field"><span>氏名</span><input type="text" id="f_name" autocomplete="name"></label>
+      <label class="field"><span>フリガナ</span><input type="text" id="f_furigana"></label>
+      <div class="row2">
+        <label class="field"><span>生年月日</span><input type="date" id="f_birthDate"></label>
+        <label class="field"><span>血液型</span>
+          <select id="f_bloodType">
+            <option value="">（未登録）</option><option>A型</option><option>B型</option>
+            <option>O型</option><option>AB型</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>住所</span><input type="text" id="f_address" autocomplete="street-address"></label>
+      <label class="field"><span>電話番号</span><input type="tel" id="f_phone" autocomplete="tel"></label>
+      <h3>緊急連絡先</h3>
+      <label class="field"><span>氏名</span><input type="text" id="f_emName"></label>
+      <div class="row2">
+        <label class="field"><span>続柄</span><input type="text" id="f_emRel"></label>
+        <label class="field"><span>電話番号</span><input type="tel" id="f_emPhone"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>事業情報</h2>
+      <label class="field"><span>屋号・会社名</span><input type="text" id="f_tradeName"></label>
+      <label class="field"><span>電気工事業者番号など（登録番号）</span><input type="text" id="f_contractorNumber">
+        <small>みなし登録電気工事業者番号など、入場書類に書く番号があれば。</small>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>運転免許証</h2>
+      <label class="field"><span>免許証番号</span><input type="text" id="f_licNumber"></label>
+      <label class="field"><span>免許の種類</span><input type="text" id="f_licType" placeholder="例：中型（8t限定）・普通など"></label>
+      <div class="row2">
+        <label class="field"><span>取得日（交付日）</span><input type="date" id="f_licAcq"></label>
+        <label class="field"><span>有効期限</span><input type="date" id="f_licExp"></label>
+      </div>
+      <label class="field"><span>条件等</span><input type="text" id="f_licCond" placeholder="例：眼鏡等"></label>
+      <div class="photoGrid">
+        <div class="photoCell">
+          <div class="cap">表面の写真</div>
+          <div class="photoPrev" id="prev_licFront">写真なし</div>
+          <input type="file" accept="image/*" onchange="attachPhoto(this,'license','frontPhoto')">
+        </div>
+        <div class="photoCell">
+          <div class="cap">裏面の写真</div>
+          <div class="photoPrev" id="prev_licBack">写真なし</div>
+          <input type="file" accept="image/*" onchange="attachPhoto(this,'license','backPhoto')">
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="qualEditCard">
+      <h2 id="qualEditTitle">資格の追加・編集</h2>
+      <label class="field"><span>資格・免許の名前</span><input type="text" id="q_name" placeholder="例：第二種電気工事士"></label>
+      <label class="field"><span>番号</span><input type="text" id="q_number"></label>
+      <label class="field"><span>発行機関</span><input type="text" id="q_issuer"></label>
+      <div class="row2">
+        <label class="field"><span>取得日</span><input type="date" id="q_acq"></label>
+        <label class="field"><span>有効期限</span><input type="date" id="q_exp">
+          <small>期限がない資格は空欄のままで。</small>
+        </label>
+      </div>
+      <label class="field"><span>メモ</span><textarea id="q_notes"></textarea></label>
+      <div class="photoGrid">
+        <div class="photoCell">
+          <div class="cap">表面の写真</div>
+          <div class="photoPrev" id="prev_qFront">写真なし</div>
+          <input type="file" accept="image/*" onchange="attachPhoto(this,'qual','frontPhoto')">
+        </div>
+        <div class="photoCell">
+          <div class="cap">裏面の写真</div>
+          <div class="photoPrev" id="prev_qBack">写真なし</div>
+          <input type="file" accept="image/*" onchange="attachPhoto(this,'qual','backPhoto')">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="saveQual()">この資格を保存</button>
+        <button class="btn sub" onclick="clearQualForm()">入力を消す</button>
+        <button class="btn danger" id="qualDeleteBtn" style="display:none" onclick="deleteQual()">この資格を削除</button>
+      </div>
+    </section>
+
+    <button class="btn big" onclick="saveProfileForms()">本人・事業・免許証を保存</button>
+    <p class="muted">保存はこの端末のブラウザの中だけに行われます。</p>
+  </div>
+
+  <!-- 入場書類セット -->
+  <div class="view" id="view-set" style="display:none">
+    <div id="setBody"></div>
+    <div class="btnrow noPrint">
+      <button class="btn big" onclick="window.print()">印刷する（PDF保存もできます）</button>
+    </div>
+    <p class="muted noPrint">印刷画面では「PDFに保存」を選ぶと、書類セットをPDFで残せます。</p>
+  </div>
+
+  <!-- 控え・設定 -->
+  <div class="view" id="view-backup" style="display:none">
+    <section class="card">
+      <h2>控えファイルの書き出し</h2>
+      <p class="muted">登録した内容と写真を、パスワードで守った控えファイル（.gsweb）として保存します。パスワードを忘れると読み戻せません。</p>
+      <label class="field"><span>パスワード（8文字以上）</span><input type="password" id="bk_pw1"></label>
+      <label class="field"><span>パスワード（もう一度）</span><input type="password" id="bk_pw2"></label>
+      <button class="btn big" onclick="exportBackup()">控えファイルを書き出す</button>
+    </section>
+    <section class="card">
+      <h2>控えファイルの読み込み</h2>
+      <p class="muted">読み込むと、いまの内容は控えファイルの内容に置き換わります。</p>
+      <label class="field"><span>控えファイル（.gsweb）</span><input type="file" id="bk_file" accept=".gsweb,application/json"></label>
+      <label class="field"><span>パスワード</span><input type="password" id="bk_pwIn"></label>
+      <button class="btn big" onclick="importBackup()">読み込む</button>
+    </section>
+    <section class="card">
+      <h2>データの管理</h2>
+      <div class="btnrow">
+        <button class="btn sub" onclick="reloadSample()">サンプルデータに戻す</button>
+        <button class="btn danger" onclick="wipeData()">全データを消す</button>
+      </div>
+      <p class="muted">「全データを消す」と、このブラウザに保存された内容と写真がすべて消えます。控えファイルを作ってから消してください。</p>
+    </section>
+    <section class="card">
+      <h2>このアプリについて</h2>
+      <p class="muted">ご新規様 Web版（試作）。データはこの端末のブラウザ（IndexedDB）の中だけに保存され、外部のサーバーへは一切送られません。このページ自体も、読み込み時にデータ通信で個人情報を送ることはありません。<br>製作：なおきとメタ</p>
+    </section>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ===== 保存（IndexedDB。この端末のブラウザの中だけ） ===== */
+const DB_NAME = "goshinki-web", STORE = "kv", DATA_KEY = "appdata";
+let data = null;
+let detailTarget = null;           // {kind:'license'} | {kind:'qual', id}
+let qualDraft = { id: null, frontPhoto: "", backPhoto: "" };
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore(STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet() {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const rq = db.transaction(STORE, "readonly").objectStore(STORE).get(DATA_KEY);
+    rq.onsuccess = () => res(rq.result || null);
+    rq.onerror = () => rej(rq.error);
+  });
+}
+async function idbSet(v) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(v, DATA_KEY);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function persist() { await idbSet(JSON.stringify(data)); }
+
+/* ===== データの形（Android版 AppData に合わせたコア部分） ===== */
+function emptyData() {
+  return {
+    version: 1, sample: false,
+    profile: { name: "", furigana: "", birthDate: "", address: "", phone: "", bloodType: "",
+               emergency: { name: "", relationship: "", phone: "" } },
+    business: { tradeName: "", contractorNumber: "" },
+    license: { number: "", type: "", acquisitionDate: "", expiryDate: "", conditions: "",
+               frontPhoto: "", backPhoto: "" },
+    qualifications: []
+  };
+}
+function sampleData() {
+  const d = emptyData();
+  d.sample = true;
+  d.profile = { name: "山田 太郎", furigana: "ヤマダ タロウ", birthDate: "1980-01-01",
+    address: "東京都新宿区西新宿0-0-0 サンプルハイツ101", phone: "090-0000-0000", bloodType: "A型",
+    emergency: { name: "山田 花子", relationship: "妻", phone: "090-0000-0001" } };
+  d.business = { tradeName: "山田電気工事", contractorNumber: "東京都知事登録 第000000号" };
+  d.license = { number: "第 000000000000 号", type: "普通", acquisitionDate: "2000-04-01",
+    expiryDate: "2030-01-01", conditions: "眼鏡等", frontPhoto: "", backPhoto: "" };
+  d.qualifications = [
+    { id: "sample1", name: "第二種電気工事士", number: "第000000号", issuer: "東京都",
+      acquisitionDate: "2005-06-01", expiryDate: "", notes: "サンプルの資格です。", frontPhoto: "", backPhoto: "" },
+    { id: "sample2", name: "第一種電気工事士", number: "第000000号", issuer: "東京都",
+      acquisitionDate: "2012-09-01", expiryDate: "", notes: "", frontPhoto: "", backPhoto: "" },
+    { id: "sample3", name: "玉掛け技能講習", number: "第0000号", issuer: "サンプル労働基準協会",
+      acquisitionDate: "2018-05-20", expiryDate: "", notes: "", frontPhoto: "", backPhoto: "" },
+    { id: "sample4", name: "移動式クレーン運転士", number: "第000000号", issuer: "東京労働局",
+      acquisitionDate: "2015-04-10", expiryDate: "2026-12-31", notes: "期限表示のサンプルです。", frontPhoto: "", backPhoto: "" }
+  ];
+  return d;
+}
+function normalize(d) {
+  const base = emptyData();
+  if (!d || typeof d !== "object") return base;
+  const out = Object.assign(base, d);
+  out.profile = Object.assign(emptyData().profile, d.profile || {});
+  out.profile.emergency = Object.assign({ name: "", relationship: "", phone: "" },
+    (d.profile && d.profile.emergency) || {});
+  out.business = Object.assign(emptyData().business, d.business || {});
+  out.license = Object.assign(emptyData().license, d.license || {});
+  out.qualifications = Array.isArray(d.qualifications) ? d.qualifications : [];
+  return out;
+}
+
+/* ===== 小物 ===== */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtDate(s) {
+  if (!s) return "（未登録）";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (!m) return esc(s);
+  return m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日";
+}
+function expiryInfo(s) {
+  if (!s) return { label: "期限なし", cls: "" };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(s + "T00:00:00");
+  if (isNaN(d)) return { label: "", cls: "" };
+  const days = Math.round((d - today) / 86400000);
+  if (days < 0) return { label: "！期限切れ（" + (-days) + "日経過）", cls: "bad" };
+  if (days <= 30) return { label: "あと" + days + "日", cls: "warn" };
+  return { label: "あと" + days + "日", cls: "" };
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+function kvTable(rows) {
+  return '<table class="kv">' + rows.map(r =>
+    "<tr><th>" + esc(r[0]) + "</th><td>" + (r[1] === "" ? "（未登録）" : r[1]) + "</td></tr>").join("") + "</table>";
+}
+function photoPrevHtml(dataUrl) {
+  return dataUrl ? '<img src="' + dataUrl + '" alt="写真">' : "写真なし";
+}
+function setPhotoPrev(id, dataUrl) {
+  document.getElementById(id).innerHTML = photoPrevHtml(dataUrl);
+}
+
+/* ===== 画面切り替え ===== */
+function showView(name) {
+  ["list", "detail", "edit", "set", "backup"].forEach(v => {
+    document.getElementById("view-" + v).style.display = (v === name) ? "block" : "none";
+  });
+  ["list", "edit", "set", "backup"].forEach(v => {
+    document.getElementById("tab-" + v).classList.toggle("active", v === name);
+  });
+  if (name === "list") renderList();
+  if (name === "edit") fillProfileForms();
+  if (name === "set") renderSet();
+  window.scrollTo(0, 0);
+}
+
+/* ===== 一覧 ===== */
+function renderList() {
+  document.getElementById("sampleNote").style.display = data.sample ? "block" : "none";
+  const p = data.profile, b = data.business;
+  document.getElementById("listProfile").innerHTML = kvTable([
+    ["氏名", esc(p.name) + (p.furigana ? "（" + esc(p.furigana) + "）" : "")],
+    ["生年月日", p.birthDate ? fmtDate(p.birthDate) : ""],
+    ["住所", esc(p.address)],
+    ["電話番号", esc(p.phone)],
+    ["血液型", esc(p.bloodType)],
+    ["屋号・会社名", esc(b.tradeName)],
+    ["登録番号", esc(b.contractorNumber)],
+    ["緊急連絡先", esc(p.emergency.name) + (p.emergency.relationship ? "（" + esc(p.emergency.relationship) + "）" : "") +
+      (p.emergency.phone ? " " + esc(p.emergency.phone) : "")]
+  ]);
+  const lic = data.license;
+  const li = expiryInfo(lic.expiryDate);
+  document.getElementById("listLicense").innerHTML =
+    '<div class="item" onclick="showDetailLicense()"><div class="name">運転免許証' +
+    (lic.expiryDate ? '<span class="badge ' + li.cls + '">' + esc(li.label) + "</span>" : "") +
+    '</div><div class="meta">番号：' + esc(lic.number || "（未登録）") +
+    (lic.type ? "<br>種類：" + esc(lic.type) : "") +
+    (lic.expiryDate ? "<br>有効期限：" + fmtDate(lic.expiryDate) : "") +
+    "</div></div>";
+  const quals = data.qualifications.slice().sort((a, b2) => {
+    if (!a.expiryDate && !b2.expiryDate) return 0;
+    if (!a.expiryDate) return 1;
+    if (!b2.expiryDate) return -1;
+    return a.expiryDate < b2.expiryDate ? -1 : 1;
+  });
+  document.getElementById("listQuals").innerHTML = quals.length ? quals.map(q => {
+    const ei = expiryInfo(q.expiryDate);
+    return '<div class="item" onclick="showDetailQual(\'' + q.id + '\')"><div class="name">' +
+      esc(q.name) + (q.expiryDate ? '<span class="badge ' + ei.cls + '">' + esc(ei.label) + "</span>" : "") +
+      '</div><div class="meta">番号：' + esc(q.number || "（未登録）") +
+      (q.expiryDate ? "<br>有効期限：" + fmtDate(q.expiryDate) : "<br>有効期限なし") +
+      "</div></div>";
+  }).join("") : '<p class="muted">まだ資格が登録されていません。</p>';
+}
+
+/* ===== 詳細 ===== */
+function showDetailLicense() {
+  detailTarget = { kind: "license" };
+  const lic = data.license, li = expiryInfo(lic.expiryDate);
+  document.getElementById("detailTitle").textContent = "運転免許証";
+  document.getElementById("detailBody").innerHTML = kvTable([
+    ["番号", esc(lic.number)], ["種類", esc(lic.type)],
+    ["取得日（交付日）", lic.acquisitionDate ? fmtDate(lic.acquisitionDate) : ""],
+    ["有効期限", lic.expiryDate ? fmtDate(lic.expiryDate) + ' <span class="badge ' + li.cls + '">' + esc(li.label) + "</span>" : ""],
+    ["条件等", esc(lic.conditions)]
+  ]) + '<div class="photoGrid" style="margin-top:12px">' +
+    '<div class="photoCell"><div class="cap">表面</div><div class="photoPrev bigPhoto">' + photoPrevHtml(lic.frontPhoto) + "</div></div>" +
+    '<div class="photoCell"><div class="cap">裏面</div><div class="photoPrev bigPhoto">' + photoPrevHtml(lic.backPhoto) + "</div></div></div>";
+  document.getElementById("detailEditBtn").onclick = () => showView("edit");
+  showView("detail");
+}
+function showDetailQual(id) {
+  const q = data.qualifications.find(x => x.id === id);
+  if (!q) return;
+  detailTarget = { kind: "qual", id: id };
+  const ei = expiryInfo(q.expiryDate);
+  document.getElementById("detailTitle").textContent = q.name || "資格";
+  document.getElementById("detailBody").innerHTML = kvTable([
+    ["名前", esc(q.name)], ["番号", esc(q.number)], ["発行機関", esc(q.issuer)],
+    ["取得日", q.acquisitionDate ? fmtDate(q.acquisitionDate) : ""],
+    ["有効期限", q.expiryDate ? fmtDate(q.expiryDate) + ' <span class="badge ' + ei.cls + '">' + esc(ei.label) + "</span>" : "期限なし"],
+    ["メモ", esc(q.notes)]
+  ]) + '<div class="photoGrid" style="margin-top:12px">' +
+    '<div class="photoCell"><div class="cap">表面</div><div class="photoPrev bigPhoto">' + photoPrevHtml(q.frontPhoto) + "</div></div>" +
+    '<div class="photoCell"><div class="cap">裏面</div><div class="photoPrev bigPhoto">' + photoPrevHtml(q.backPhoto) + "</div></div></div>";
+  document.getElementById("detailEditBtn").onclick = () => startQualEdit(id);
+  showView("detail");
+}
+
+/* ===== 編集フォーム ===== */
+function fillProfileForms() {
+  const p = data.profile, b = data.business, lic = data.license;
+  const set = (id, v) => { document.getElementById(id).value = v || ""; };
+  set("f_name", p.name); set("f_furigana", p.furigana); set("f_birthDate", p.birthDate);
+  set("f_bloodType", p.bloodType); set("f_address", p.address); set("f_phone", p.phone);
+  set("f_emName", p.emergency.name); set("f_emRel", p.emergency.relationship); set("f_emPhone", p.emergency.phone);
+  set("f_tradeName", b.tradeName); set("f_contractorNumber", b.contractorNumber);
+  set("f_licNumber", lic.number); set("f_licType", lic.type); set("f_licAcq", lic.acquisitionDate);
+  set("f_licExp", lic.expiryDate); set("f_licCond", lic.conditions);
+  setPhotoPrev("prev_licFront", lic.frontPhoto);
+  setPhotoPrev("prev_licBack", lic.backPhoto);
+}
+async function saveProfileForms() {
+  const get = id => document.getElementById(id).value.trim();
+  data.profile = {
+    name: get("f_name"), furigana: get("f_furigana"), birthDate: get("f_birthDate"),
+    address: get("f_address"), phone: get("f_phone"), bloodType: get("f_bloodType"),
+    emergency: { name: get("f_emName"), relationship: get("f_emRel"), phone: get("f_emPhone") }
+  };
+  data.business = { tradeName: get("f_tradeName"), contractorNumber: get("f_contractorNumber") };
+  const keepF = data.license.frontPhoto, keepB = data.license.backPhoto;
+  data.license = {
+    number: get("f_licNumber"), type: get("f_licType"), acquisitionDate: get("f_licAcq"),
+    expiryDate: get("f_licExp"), conditions: get("f_licCond"),
+    frontPhoto: keepF, backPhoto: keepB
+  };
+  data.sample = false;
+  await persist();
+  toast("保存しました");
+  showView("list");
+}
+
+/* ===== 資格の追加・編集 ===== */
+function startQualEdit(id) {
+  showView("edit");
+  const q = id ? data.qualifications.find(x => x.id === id) : null;
+  qualDraft = { id: q ? q.id : null, frontPhoto: q ? (q.frontPhoto || "") : "", backPhoto: q ? (q.backPhoto || "") : "" };
+  document.getElementById("qualEditTitle").textContent = q ? "資格の編集" : "資格の追加";
+  const set = (i, v) => { document.getElementById(i).value = v || ""; };
+  set("q_name", q && q.name); set("q_number", q && q.number); set("q_issuer", q && q.issuer);
+  set("q_acq", q && q.acquisitionDate); set("q_exp", q && q.expiryDate); set("q_notes", q && q.notes);
+  setPhotoPrev("prev_qFront", qualDraft.frontPhoto);
+  setPhotoPrev("prev_qBack", qualDraft.backPhoto);
+  document.getElementById("qualDeleteBtn").style.display = q ? "inline-block" : "none";
+  document.getElementById("qualEditCard").scrollIntoView({ behavior: "smooth" });
+}
+function clearQualForm() { startQualEdit(null); }
+async function saveQual() {
+  const get = id => document.getElementById(id).value.trim();
+  const name = get("q_name");
+  if (!name) { toast("資格の名前を入れてください"); return; }
+  const rec = {
+    id: qualDraft.id || ("q" + Date.now().toString(36)),
+    name: name, number: get("q_number"), issuer: get("q_issuer"),
+    acquisitionDate: get("q_acq"), expiryDate: get("q_exp"), notes: get("q_notes"),
+    frontPhoto: qualDraft.frontPhoto, backPhoto: qualDraft.backPhoto
+  };
+  const idx = data.qualifications.findIndex(x => x.id === rec.id);
+  if (idx >= 0) data.qualifications[idx] = rec; else data.qualifications.push(rec);
+  data.sample = false;
+  await persist();
+  toast("資格を保存しました");
+  showView("list");
+}
+async function deleteQual() {
+  if (!qualDraft.id) return;
+  if (!confirm("この資格を削除しますか？")) return;
+  data.qualifications = data.qualifications.filter(x => x.id !== qualDraft.id);
+  await persist();
+  toast("削除しました");
+  showView("list");
+}
+
+/* ===== 写真の添付（縮小してから保存） ===== */
+function attachPhoto(input, target, field) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = async () => {
+    URL.revokeObjectURL(url);
+    const max = 1280;
+    let w = img.naturalWidth, h = img.naturalHeight;
+    const scale = Math.min(1, max / Math.max(w, h));
+    w = Math.round(w * scale); h = Math.round(h * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+    if (target === "license") {
+      data.license[field] = dataUrl;
+      await persist();
+      setPhotoPrev(field === "frontPhoto" ? "prev_licFront" : "prev_licBack", dataUrl);
+    } else {
+      qualDraft[field] = dataUrl;
+      setPhotoPrev(field === "frontPhoto" ? "prev_qFront" : "prev_qBack", dataUrl);
+    }
+    toast("写真を付けました");
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("写真を読み込めませんでした"); };
+  img.src = url;
+  input.value = "";
+}
+
+/* ===== 入場書類セット（印刷用） ===== */
+function renderSet() {
+  const p = data.profile, b = data.business, lic = data.license;
+  const photoBlock = (cap, url) => url ?
+    '<div class="photoCell"><div class="cap">' + cap + '</div><div class="bigPhoto"><img src="' + url + '" alt="' + cap + '"></div></div>' : "";
+  let h = '<section class="card"><h2>新規入場書類セット</h2>' +
+    '<p class="muted">作成日：' + fmtDate(new Date().toISOString().slice(0, 10)) + "</p>";
+  h += '<div class="setBlock"><h3>本人情報</h3>' + kvTable([
+    ["氏名", esc(p.name) + (p.furigana ? "（" + esc(p.furigana) + "）" : "")],
+    ["生年月日", p.birthDate ? fmtDate(p.birthDate) : ""],
+    ["住所", esc(p.address)], ["電話番号", esc(p.phone)], ["血液型", esc(p.bloodType)],
+    ["緊急連絡先", esc(p.emergency.name) + (p.emergency.relationship ? "（" + esc(p.emergency.relationship) + "）" : "") +
+      (p.emergency.phone ? " " + esc(p.emergency.phone) : "")]
+  ]) + "</div>";
+  h += '<div class="setBlock"><h3>事業情報</h3>' + kvTable([
+    ["屋号・会社名", esc(b.tradeName)], ["登録番号", esc(b.contractorNumber)]
+  ]) + "</div>";
+  h += '<div class="setBlock"><h3>運転免許証</h3>' + kvTable([
+    ["番号", esc(lic.number)], ["種類", esc(lic.type)],
+    ["取得日（交付日）", lic.acquisitionDate ? fmtDate(lic.acquisitionDate) : ""],
+    ["有効期限", lic.expiryDate ? fmtDate(lic.expiryDate) : ""],
+    ["条件等", esc(lic.conditions)]
+  ]);
+  if (lic.frontPhoto || lic.backPhoto) {
+    h += '<div class="photoGrid" style="margin-top:10px">' + photoBlock("表面", lic.frontPhoto) + photoBlock("裏面", lic.backPhoto) + "</div>";
+  }
+  h += "</div>";
+  h += '<div class="setBlock"><h3>資格・免許の一覧</h3>';
+  if (data.qualifications.length) {
+    h += data.qualifications.map(q => {
+      let s = '<div style="margin-bottom:14px">' + kvTable([
+        ["名前", esc(q.name)], ["番号", esc(q.number)], ["発行機関", esc(q.issuer)],
+        ["取得日", q.acquisitionDate ? fmtDate(q.acquisitionDate) : ""],
+        ["有効期限", q.expiryDate ? fmtDate(q.expiryDate) : "期限なし"],
+        ["メモ", esc(q.notes)]
+      ]);
+      if (q.frontPhoto || q.backPhoto) {
+        s += '<div class="photoGrid" style="margin-top:8px">' + photoBlock("表面", q.frontPhoto) + photoBlock("裏面", q.backPhoto) + "</div>";
+      }
+      return s + "</div>";
+    }).join("");
+  } else {
+    h += '<p class="muted">登録された資格はありません。</p>';
+  }
+  h += "</div></section>";
+  document.getElementById("setBody").innerHTML = h;
+}
+
+/* ===== 控えファイル（パスワード保護。Web Crypto） ===== */
+const te = new TextEncoder(), td = new TextDecoder();
+function u8ToB64(u8) {
+  let s = "";
+  for (let i = 0; i < u8.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+function b64ToU8(b64) {
+  const s = atob(b64);
+  const u8 = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+  return u8;
+}
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", te.encode(pw), { name: "PBKDF2" }, false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 210000, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+function checkCrypto() {
+  if (!window.crypto || !crypto.subtle) {
+    toast("この開き方では暗号化が使えません（httpsのURLで開いてください）");
+    return false;
+  }
+  return true;
+}
+async function exportBackup() {
+  if (!checkCrypto()) return;
+  const pw1 = document.getElementById("bk_pw1").value;
+  const pw2 = document.getElementById("bk_pw2").value;
+  if (pw1.length < 8) { toast("パスワードは8文字以上にしてください"); return; }
+  if (pw1 !== pw2) { toast("パスワードが一致しません"); return; }
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pw1, salt);
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, te.encode(JSON.stringify(data)));
+    const payload = { magic: "GSWEBK1", version: 1, kdf: "PBKDF2-SHA256", iterations: 210000,
+      salt: u8ToB64(salt), iv: u8ToB64(iv), data: u8ToB64(new Uint8Array(ct)) };
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    const a = document.createElement("a");
+    const now = new Date();
+    const ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+    a.href = URL.createObjectURL(blob);
+    a.download = "goshinki-web-backup-" + ymd + ".gsweb";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("控えファイルを書き出しました");
+  } catch (e) {
+    toast("書き出しに失敗しました");
+  }
+}
+async function importBackup() {
+  if (!checkCrypto()) return;
+  const file = document.getElementById("bk_file").files[0];
+  const pw = document.getElementById("bk_pwIn").value;
+  if (!file) { toast("控えファイルを選んでください"); return; }
+  if (!pw) { toast("パスワードを入れてください"); return; }
+  try {
+    const payload = JSON.parse(await file.text());
+    if (payload.magic !== "GSWEBK1") { toast("ご新規様Web版の控えファイルではありません"); return; }
+    const key = await deriveKey(pw, b64ToU8(payload.salt));
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToU8(payload.iv) }, key, b64ToU8(payload.data));
+    const imported = normalize(JSON.parse(td.decode(pt)));
+    if (!confirm("いまの内容を、控えファイルの内容に置き換えますか？")) return;
+    data = imported;
+    await persist();
+    toast("読み込みました");
+    showView("list");
+  } catch (e) {
+    toast("読み込めませんでした（パスワード違いか、壊れたファイルです）");
+  }
+}
+async function reloadSample() {
+  if (!confirm("サンプルデータに戻しますか？いまの内容は消えます。")) return;
+  data = sampleData();
+  await persist();
+  toast("サンプルデータに戻しました");
+  showView("list");
+}
+async function wipeData() {
+  if (!confirm("全データを消しますか？")) return;
+  if (!confirm("本当に消しますか？控えファイルがないと元に戻せません。")) return;
+  data = emptyData();
+  await persist();
+  toast("全データを消しました");
+  showView("list");
+}
+
+/* ===== 起動 ===== */
+(async function init() {
+  try {
+    const raw = await idbGet();
+    data = raw ? normalize(JSON.parse(raw)) : sampleData();
+    if (!raw) await persist();
+  } catch (e) {
+    data = sampleData();
+  }
+  renderList();
+  showView("list");
+})();
+</script>
+</body>
+</html>
